@@ -60,6 +60,11 @@ export function ChangeoverPanel({ authFetch, role }: { authFetch: AF; role: stri
         <table style={{ marginTop: 12, width: '100%', fontSize: 13 }}><thead><tr><th style={th}>Line</th><th style={th}>Changeovers</th><th style={th}>Average min</th><th style={th}>Over target</th></tr></thead>
           <tbody>{rep.lines.map((l: any) => <tr key={l.site + l.line}><td style={td}>{l.line}</td><td style={td}>{l.changeovers}</td><td style={td}>{l.average_min}</td><td style={td}>{l.over_target} of {l.comparable}</td></tr>)}</tbody></table>
       )}
+      {/* QN-P2-324 (MS-08, test 324 step 4098): one read-only row per completed changeover from the report, every role of page 5 */}
+      {rep && Array.isArray(rep.rows) && rep.rows.length > 0 && (
+        <table data-testid="co-report-rows" style={{ marginTop: 12, width: '100%', fontSize: 13 }}><thead><tr><th style={th}>Line</th><th style={th}>Changeover</th><th style={th}>Duration min</th><th style={th}>Target</th><th style={th}>SMED comparison</th><th style={th}>Internal min</th><th style={th}>External min</th><th style={th}>Status</th></tr></thead>
+          <tbody>{rep.rows.map((x: any) => <tr key={x.co_id} data-testid="co-report-row"><td style={td}>{x.line}</td><td style={td}>{x.summary}</td><td style={td}>{x.duration_min}</td><td style={td}>{x.target_text}</td><td style={td}>{x.smed_comparison}</td><td style={td}>{x.internal_min}</td><td style={td}>{x.external_min}</td><td style={td}>{CO_STATUS_LABEL[x.status] || x.status}</td></tr>)}</tbody></table>
+      )}
     </div>
   );
 }
