@@ -1,0 +1,37 @@
+{
+  "id": "CO324-03",
+  "title": "Report rows are read-only and stay inside the plant manager scope",
+  "bug": "QN-P2-324",
+  "kind": "refusal",
+  "area": "MS-08 SMED changeover report rows on page 5 (platform test 324 step 4098)",
+  "roles": [
+    "plant.manager.a",
+    "admin"
+  ],
+  "pages": "Page 5 (Changeover), API",
+  "rules_checked": "The row table offers no button, input or action (read only); a plant manager is refused rows of lines outside his scope, in the API and on the screen.",
+  "setup": "Completed changeovers on Plant A Line 1: C1 SKU-01 -> SKU-02 25 min (target 20, internal 17 / external 8) and C2 SKU-02 -> SKU-03 15 min (no target, internal 15 / external 0); for some steps also Plant B Line 7 SKU-70 -> SKU-71 12.5 min (target 12.5, internal 10 / external 2.5, legacy status \"Awaiting first-piece approval\"). plant.manager.a covers Plant A only.",
+  "check": "sheets/checks/qn-p2-324-sheets.test.js, test \"CO324-03\" (run: NODE_PATH=<dir with typescript> node --test sheets/checks/*.test.js)",
+  "steps": [
+    {
+      "step_number": 1,
+      "description": "plant.manager.a opens page 5 and inspects the report rows table",
+      "success_symptom": "No button, input, select or clickable action inside the table; nothing can be edited or ended from it"
+    },
+    {
+      "step_number": 2,
+      "description": "Call GET /api/changeover/report as plant.manager.a",
+      "success_symptom": "No row of Plant B (Line 7) is returned"
+    },
+    {
+      "step_number": 3,
+      "description": "Look for a Line 7 row on plant.manager.a page 5",
+      "success_symptom": "No Line 7 row is shown"
+    },
+    {
+      "step_number": 4,
+      "description": "Read the source of the rows block",
+      "success_symptom": "It contains no post(, authFetch( or onClick: the block only displays data"
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "id": "CO324-02",
+  "title": "No rows, missing rows field, exact target and legacy status",
+  "bug": "QN-P2-324",
+  "kind": "edge",
+  "area": "MS-08 SMED changeover report rows on page 5 (platform test 324 step 4098)",
+  "roles": [
+    "admin",
+    "plant.manager.a"
+  ],
+  "pages": "Page 5 (Changeover), API",
+  "rules_checked": "No row table when there are no rows (and no crash when the report is not loaded or has no rows field); a changeover exactly on target shows +0 min (100.00 %); decimals are kept; a legacy finished status is shown as Completed.",
+  "setup": "Completed changeovers on Plant A Line 1: C1 SKU-01 -> SKU-02 25 min (target 20, internal 17 / external 8) and C2 SKU-02 -> SKU-03 15 min (no target, internal 15 / external 0); for some steps also Plant B Line 7 SKU-70 -> SKU-71 12.5 min (target 12.5, internal 10 / external 2.5, legacy status \"Awaiting first-piece approval\"). plant.manager.a covers Plant A only.",
+  "check": "sheets/checks/qn-p2-324-sheets.test.js, test \"CO324-02\" (run: NODE_PATH=<dir with typescript> node --test sheets/checks/*.test.js)",
+  "steps": [
+    {
+      "step_number": 1,
+      "description": "With no completed changeover, call the report API as admin",
+      "success_symptom": "Answer is rows [] and lines []"
+    },
+    {
+      "step_number": 2,
+      "description": "plant.manager.a opens page 5",
+      "success_symptom": "No line summary table and no co-report-rows table; the page renders without error"
+    },
+    {
+      "step_number": 3,
+      "description": "Page 5 before the report has loaded, and with a report that has lines but no rows field",
+      "success_symptom": "No co-report-rows table, no error"
+    },
+    {
+      "step_number": 4,
+      "description": "Only the Plant B Line 7 changeover exists; admin opens page 5",
+      "success_symptom": "Exactly one report row: Line 7 | SKU-70 -> SKU-71 | 12.5 | 12.5 min | target 12.5 min, +0 min (100.00 %) | 10 | 2.5 | Completed"
+    }
+  ]
+}

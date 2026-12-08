@@ -1,0 +1,41 @@
+{
+  "id": "CO324-01",
+  "title": "Plant manager reads one report row per completed changeover",
+  "bug": "QN-P2-324",
+  "kind": "normal",
+  "area": "MS-08 SMED changeover report rows on page 5 (platform test 324 step 4098)",
+  "roles": [
+    "plant.manager.a"
+  ],
+  "pages": "Page 5 (Changeover), API GET /api/changeover/report",
+  "rules_checked": "Under the unchanged line summary, page 5 lists rep.rows, one row (data-testid co-report-row) per completed changeover, with line, from -> to, duration, target text, SMED comparison, internal, external, status; UI equals API.",
+  "setup": "Completed changeovers on Plant A Line 1: C1 SKU-01 -> SKU-02 25 min (target 20, internal 17 / external 8) and C2 SKU-02 -> SKU-03 15 min (no target, internal 15 / external 0); for some steps also Plant B Line 7 SKU-70 -> SKU-71 12.5 min (target 12.5, internal 10 / external 2.5, legacy status \"Awaiting first-piece approval\"). plant.manager.a covers Plant A only.",
+  "check": "sheets/checks/qn-p2-324-sheets.test.js, test \"CO324-01\" (run: NODE_PATH=<dir with typescript> node --test sheets/checks/*.test.js)",
+  "steps": [
+    {
+      "step_number": 1,
+      "description": "plant.manager.a logs on and opens page 5",
+      "success_symptom": "The line summary table shows Line 1 | 2 | 20 | 1 of 1 (unchanged)"
+    },
+    {
+      "step_number": 2,
+      "description": "Look below the line summary",
+      "success_symptom": "A second table (data-testid co-report-rows) with headers Line, Changeover, Duration min, Target, SMED comparison, Internal min, External min, Status"
+    },
+    {
+      "step_number": 3,
+      "description": "Read the first report row",
+      "success_symptom": "Line 1 | SKU-01 -> SKU-02 | 25 | 20 min | target 20 min, +5 min (125.00 %) | 17 | 8 | Completed"
+    },
+    {
+      "step_number": 4,
+      "description": "Read the second report row",
+      "success_symptom": "Line 1 | SKU-02 -> SKU-03 | 15 | not defined | no SMED target defined | 15 | 0 | Completed"
+    },
+    {
+      "step_number": 5,
+      "description": "Call GET /api/changeover/report as plant.manager.a and compare with the screen",
+      "success_symptom": "Same 2 rows with the same summary, duration_min, target_text, smed_comparison, internal_min, external_min and status"
+    }
+  ]
+}

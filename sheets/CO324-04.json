@@ -1,0 +1,42 @@
+{
+  "id": "CO324-04",
+  "title": "Neighbours unchanged: floor roles, open changeover controls, line summary, API fields",
+  "bug": "QN-P2-324",
+  "kind": "neighbour regression",
+  "area": "MS-08 SMED changeover report rows on page 5 (platform test 324 step 4098)",
+  "roles": [
+    "operator.1",
+    "plant.manager.a"
+  ],
+  "pages": "Page 5 (Changeover), API",
+  "rules_checked": "Line 14 (floor role list) is untouched (another task changes it); the operator can still end an open changeover (co-end); an open changeover is not a report row; the line summary numbers and the API row fields are unchanged.",
+  "setup": "Completed changeovers on Plant A Line 1: C1 SKU-01 -> SKU-02 25 min (target 20, internal 17 / external 8) and C2 SKU-02 -> SKU-03 15 min (no target, internal 15 / external 0); for some steps also Plant B Line 7 SKU-70 -> SKU-71 12.5 min (target 12.5, internal 10 / external 2.5, legacy status \"Awaiting first-piece approval\"). plant.manager.a covers Plant A only. Plus one open changeover CO-OPEN on Line 2 (SKU-05 -> SKU-06).",
+  "check": "sheets/checks/qn-p2-324-sheets.test.js, test \"CO324-04\" (run: NODE_PATH=<dir with typescript> node --test sheets/checks/*.test.js)",
+  "steps": [
+    {
+      "step_number": 1,
+      "description": "Read line 14 of ChangeoverPanel.tsx",
+      "success_symptom": "Exactly: const floor = ['Machine Operator', 'Maintenance Technician', 'Supervisor'].includes(role);"
+    },
+    {
+      "step_number": 2,
+      "description": "operator.1 opens page 5 with CO-OPEN open",
+      "success_symptom": "The open changeover card shows its End button (data-testid co-end)"
+    },
+    {
+      "step_number": 3,
+      "description": "operator.1 reads the report rows",
+      "success_symptom": "The 2 completed rows C1 and C2 are shown; CO-OPEN (SKU-05 -> SKU-06) is not a report row"
+    },
+    {
+      "step_number": 4,
+      "description": "plant.manager.a reads the line summary through the API",
+      "success_symptom": "Line 1: 2 changeovers, average 20, 1 over target of 1 comparable"
+    },
+    {
+      "step_number": 5,
+      "description": "Check the fields of an API report row",
+      "success_symptom": "summary, duration_min, target_text, smed_comparison, internal_min, external_min, status, co_id, line are present"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "id": "CO324-05",
+  "title": "Every role that opens page 5 sees the same report rows",
+  "bug": "QN-P2-324",
+  "kind": "role variant",
+  "area": "MS-08 SMED changeover report rows on page 5 (platform test 324 step 4098)",
+  "roles": [
+    "operator.1",
+    "technician.1",
+    "supervisor.1",
+    "ci.lead.1",
+    "plant.manager.a",
+    "admin",
+    "sysadmin"
+  ],
+  "pages": "Page 5 (Changeover), API",
+  "rules_checked": "The row table is not role-gated in the UI: Machine Operator, Maintenance Technician, Supervisor, CI Lead, Plant Manager, Admin, System Administrator see the same rows for the same report; admin and System Administrator are not scope-filtered.",
+  "setup": "Completed changeovers on Plant A Line 1: C1 SKU-01 -> SKU-02 25 min (target 20, internal 17 / external 8) and C2 SKU-02 -> SKU-03 15 min (no target, internal 15 / external 0); for some steps also Plant B Line 7 SKU-70 -> SKU-71 12.5 min (target 12.5, internal 10 / external 2.5, legacy status \"Awaiting first-piece approval\"). plant.manager.a covers Plant A only.",
+  "check": "sheets/checks/qn-p2-324-sheets.test.js, test \"CO324-05\" (run: NODE_PATH=<dir with typescript> node --test sheets/checks/*.test.js)",
+  "steps": [
+    {
+      "step_number": 1,
+      "description": "Render page 5 with the plant manager report for each role: operator, technician, supervisor, CI lead, admin, system administrator, empty role",
+      "success_symptom": "Every role sees the same 2 rows as plant.manager.a"
+    },
+    {
+      "step_number": 2,
+      "description": "admin calls the report API",
+      "success_symptom": "3 rows (Plant A C1, C2 and Plant B Line 7)"
+    },
+    {
+      "step_number": 3,
+      "description": "admin opens page 5",
+      "success_symptom": "3 report rows shown"
+    },
+    {
+      "step_number": 4,
+      "description": "sysadmin (System Administrator) calls the report API",
+      "success_symptom": "3 rows (not scope-filtered)"
+    }
+  ]
+}
