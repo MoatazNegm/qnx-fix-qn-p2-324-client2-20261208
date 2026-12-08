@@ -1,0 +1,21 @@
+{
+  "bug": "QN-P2-324",
+  "source": "github.com/MoatazNegm/qnlean branch qnlean @ 9cc1a07",
+  "boundary": [
+    "features/changeover/ui/ChangeoverPanel.tsx",
+    "features/changeover/server/msChangeover.js"
+  ],
+  "stubs": [
+    "client/src/shared/BusyButton.tsx",
+    "client/src/shared/netHealth.ts",
+    "client/src/shared/panelKit.ts",
+    "server/msOps.js",
+    "tests/harness.js"
+  ],
+  "tests": [
+    "tests/changeover-report.test.js"
+  ],
+  "external_packages": [
+    "react"
+  ]
+}
